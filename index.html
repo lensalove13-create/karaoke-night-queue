@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff2fd1" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Karaoke Queue" />
+  <title>Karaoke Night Queue</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #0b0614;
+      --bg-2: #160b28;
+      --bg-elev: #1d1133;
+      --bg-elev-2: #271545;
+      --pink: #ff2fd1;
+      --pink-hot: #ff6ae0;
+      --purple: #b44aff;
+      --purple-deep: #7a2ce0;
+      --cyan: #4de8ff;
+      --text: #fff8ff;
+      --muted: #cbb6dd;
+      --danger: #ff4d6d;
+      --danger-bg: #3a1020;
+      --ok: #3dffb0;
+      --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+      --glow-pink: 0 0 8px rgba(255, 47, 209, 0.7), 0 0 24px rgba(255, 47, 209, 0.35);
+      --glow-purple: 0 0 8px rgba(180, 74, 255, 0.6), 0 0 22px rgba(180, 74, 255, 0.3);
+      --radius: 18px;
+      --font: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --max: 920px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 18px;
+      line-height: 1.4;
+    }
+
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(180, 74, 255, 0.22), transparent 55%),
+        radial-gradient(900px 500px at 110% 10%, rgba(255, 47, 209, 0.16), transparent 50%),
+        radial-gradient(800px 700px at 50% 120%, rgba(77, 232, 255, 0.08), transparent 50%),
+        linear-gradient(180deg, #11081f 0%, var(--bg) 40%, #12081c 100%);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 1.5rem));
+      margin: 0 auto;
+      padding: 1.25rem 0 3.5rem;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(2rem, 7vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      color: #fff;
+      text-shadow:
+        0 0 8px rgba(255, 47, 209, 0.95),
+        0 0 22px rgba(255, 47, 209, 0.7),
+        0 0 48px rgba(180, 74, 255, 0.55),
+        0 2px 0 rgba(80, 0, 60, 0.6);
+    }
+
+    .subtitle {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(39, 21, 69, 0.92), rgba(22, 11, 40, 0.92));
+      border: 1px solid rgba(255, 47, 209, 0.28);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow), 0 0 0 1px rgba(180, 74, 255, 0.08);
+      padding: 1.15rem 1.15rem 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.85rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--pink-hot);
+      text-shadow: var(--glow-pink);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 700px) {
+      .form-grid {
+        grid-template-columns: 1.1fr 1.3fr 1fr auto;
+        align-items: start;
+      }
+      .form-actions { padding-top: 1.7rem; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .req { color: var(--pink); }
+
+    input[type="text"] {
+      width: 100%;
+      appearance: none;
+      background: #0d0718;
+      color: var(--text);
+      border: 2px solid rgba(180, 74, 255, 0.4);
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+      font: inherit;
+      font-size: 1.05rem;
+      min-height: 48px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255, 47, 209, 0.22), var(--glow-pink);
+    }
+
+    input[type="text"].invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.2);
+    }
+
+    .field-error {
+      display: none;
+      margin: 0.35rem 0 0;
+      color: #ff8da0;
+      font-size: 0.88rem;
+    }
+
+    .field-error.show { display: block; }
+
+    button, .btn {
+      font: inherit;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 48px;
+      padding: 0.7rem 1.1rem;
+      color: #1a0520;
+      background: linear-gradient(180deg, var(--pink-hot), var(--pink));
+      box-shadow: var(--glow-pink);
+      transition: transform 0.12s, filter 0.12s, opacity 0.12s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover:not(:disabled) { filter: brightness(1.08); }
+    button:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+      filter: grayscale(0.3);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .btn-add {
+      width: 100%;
+      min-height: 52px;
+      font-size: 1.05rem;
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: stretch;
+      margin-bottom: 1.15rem;
+    }
+
+    .btn-next {
+      flex: 1 1 220px;
+      min-height: 64px;
+      font-size: clamp(1.15rem, 3.5vw, 1.45rem);
+      background: linear-gradient(180deg, #ffe37a, #ffd24a 40%, #ffb703);
+      color: #2a1500;
+      box-shadow: 0 0 10px rgba(255, 210, 74, 0.55), 0 0 28px rgba(255, 47, 209, 0.25);
+    }
+
+    .waiting-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      flex: 0 1 auto;
+      min-height: 48px;
+      padding: 0.55rem 1rem;
+      background: rgba(180, 74, 255, 0.16);
+      border: 1px solid rgba(180, 74, 255, 0.45);
+      border-radius: 999px;
+      color: var(--text);
+      font-weight: 800;
+      box-shadow: var(--glow-purple);
+      white-space: nowrap;
+    }
+
+    .waiting-pill strong {
+      color: var(--cyan);
+      font-size: 1.25rem;
+      text-shadow: 0 0 10px rgba(77, 232, 255, 0.6);
+    }
+
+    .search-wrap {
+      flex: 1 1 200px;
+      min-width: 160px;
+    }
+
+    .search-wrap input { min-height: 48px; }
+
+    .btn-clear {
+      background: transparent;
+      color: #ffb3c0;
+      border: 2px solid rgba(255, 77, 109, 0.65);
+      box-shadow: none;
+      min-height: 48px;
+    }
+
+    .btn-clear:hover:not(:disabled) {
+      background: var(--danger-bg);
+      filter: none;
+    }
+
+    .now-singing {
+      text-align: center;
+      padding: 1.5rem 1.1rem 1.7rem;
+      border-color: rgba(255, 47, 209, 0.55);
+      background:
+        radial-gradient(600px 180px at 50% 0%, rgba(255, 47, 209, 0.2), transparent 70%),
+        linear-gradient(180deg, rgba(55, 16, 70, 0.95), rgba(22, 11, 40, 0.95));
+      box-shadow: var(--shadow), 0 0 40px rgba(255, 47, 209, 0.18);
+    }
+
+    .now-singing h2 {
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .now-name {
+      margin: 0;
+      font-size: clamp(2.2rem, 8vw, 4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      text-shadow:
+        0 0 10px rgba(255, 47, 209, 0.95),
+        0 0 28px rgba(180, 74, 255, 0.7);
+      word-break: break-word;
+    }
+
+    .now-song {
+      margin: 0.7rem 0 0;
+      font-size: clamp(1.25rem, 4.4vw, 2.15rem);
+      font-weight: 700;
+      color: #ffe9fb;
+      word-break: break-word;
+    }
+
+    .now-artist {
+      margin: 0.35rem 0 0;
+      font-size: clamp(1rem, 3vw, 1.35rem);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .now-empty {
+      margin: 0.4rem 0 0;
+      font-size: clamp(1.15rem, 3.2vw, 1.5rem);
+      color: var(--muted);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .now-singing.has-singer {
+        animation: pulseGlow 2.4s ease-in-out infinite;
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: var(--shadow), 0 0 28px rgba(255, 47, 209, 0.18); }
+      50% { box-shadow: var(--shadow), 0 0 48px rgba(255, 47, 209, 0.38); }
+    }
+
+    .up-next-list, .queue-list, .done-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .empty-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .entry {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.55rem 0.85rem;
+      align-items: start;
+      background: rgba(8, 4, 16, 0.55);
+      border: 1px solid rgba(180, 74, 255, 0.32);
+      border-radius: 14px;
+      padding: 0.85rem;
+    }
+
+    .up-next-list .entry {
+      border-color: rgba(77, 232, 255, 0.35);
+    }
+
+    .pos {
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--pink-hot);
+      text-shadow: var(--glow-pink);
+      min-width: 1.6rem;
+      line-height: 1.2;
+    }
+
+    .entry-body { min-width: 0; }
+
+    .entry-name {
+      font-weight: 800;
+      font-size: 1.2rem;
+      word-break: break-word;
+    }
+
+    .entry-song {
+      color: #f4e8ff;
+      font-size: 1.05rem;
+      word-break: break-word;
+    }
+
+    .entry-artist {
+      color: var(--cyan);
+      font-size: 0.95rem;
+    }
+
+    .entry-actions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    @media (min-width: 700px) {
+      .entry-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .entry-actions button {
+      min-height: 44px;
+      font-size: 0.92rem;
+      padding: 0.5rem 0.55rem;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 2px solid rgba(180, 74, 255, 0.55);
+      box-shadow: none;
+    }
+
+    .btn-start {
+      background: linear-gradient(180deg, #7dffc8, var(--ok));
+      color: #042616;
+      box-shadow: 0 0 12px rgba(61, 255, 176, 0.35);
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: #ffb3c0;
+      border: 2px solid rgba(255, 77, 109, 0.55);
+      box-shadow: none;
+    }
+
+    .btn-back {
+      background: linear-gradient(180deg, #c48cff, var(--purple));
+      color: #1a0528;
+      box-shadow: var(--glow-purple);
+      width: 100%;
+    }
+
+    .done-list .entry { opacity: 0.95; }
+    .done-list .entry-actions { grid-template-columns: 1fr; }
+
+    dialog.confirm {
+      border: 1px solid rgba(255, 47, 209, 0.45);
+      border-radius: 18px;
+      padding: 0;
+      background: #1a0f2c;
+      color: var(--text);
+      width: min(440px, calc(100vw - 2rem));
+      box-shadow: 0 0 40px rgba(255, 47, 209, 0.25);
+    }
+
+    dialog.confirm::backdrop {
+      background: rgba(5, 2, 12, 0.75);
+    }
+
+    .confirm-inner { padding: 1.35rem 1.25rem 1.2rem; }
+
+    .confirm-inner h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.4rem;
+      color: var(--pink-hot);
+      text-shadow: var(--glow-pink);
+      letter-spacing: 0.04em;
+      text-transform: none;
+    }
+
+    .confirm-inner p {
+      margin: 0 0 1.1rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1 class="title">🎤 Karaoke Night Queue</h1>
+      <p class="subtitle">Sign up, sing loud, stay in line</p>
+    </header>
+
+    <section class="card" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add Singer</h2>
+      <form id="add-form" novalidate>
+        <div class="form-grid">
+          <div>
+            <label for="singer-name">Singer Name <span class="req">*</span></label>
+            <input type="text" id="singer-name" name="name" autocomplete="name" required maxlength="80" />
+            <p class="field-error" id="name-error" role="alert"></p>
+          </div>
+          <div>
+            <label for="song-title">Song Title <span class="req">*</span></label>
+            <input type="text" id="song-title" name="song" autocomplete="off" required maxlength="120" />
+            <p class="field-error" id="song-error" role="alert"></p>
+          </div>
+          <div>
+            <label for="artist-name">Artist <span class="muted-label">(optional)</span></label>
+            <input type="text" id="artist-name" name="artist" autocomplete="off" maxlength="80" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-add">Add to Queue</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div class="toolbar">
+      <button type="button" id="next-singer" class="btn-next">Next Singer ▶</button>
+      <div class="waiting-pill" id="waiting-pill" aria-live="polite">
+        <strong id="waiting-count">0</strong>
+        <span id="waiting-label">singers waiting</span>
+      </div>
+      <div class="search-wrap">
+        <label class="sr-only" for="search">Search the queue</label>
+        <input type="text" id="search" placeholder="Search singer or song…" maxlength="80" />
+      </div>
+      <button type="button" id="clear-all" class="btn-clear">Clear All</button>
+    </div>
+
+    <section class="card now-singing" id="now-singing" aria-labelledby="now-heading">
+      <h2 id="now-heading">Now Singing</h2>
+      <div id="now-singing-body"></div>
+    </section>
+
+    <section class="card" aria-labelledby="up-next-heading">
+      <h2 id="up-next-heading">Up Next</h2>
+      <div id="up-next-body"></div>
+    </section>
+
+    <section class="card" aria-labelledby="queue-heading">
+      <h2 id="queue-heading">Full Queue</h2>
+      <div id="queue-body"></div>
+    </section>
+
+    <section class="card" aria-labelledby="done-heading">
+      <h2 id="done-heading">Done / Already Sang</h2>
+      <div id="done-body"></div>
+    </section>
+  </div>
+
+  <dialog class="confirm" id="clear-dialog" aria-labelledby="clear-dialog-title">
+    <div class="confirm-inner">
+      <h2 id="clear-dialog-title">Clear everything?</h2>
+      <p>This will clear the queue, who’s singing now, and the already-sang list. This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-secondary" id="clear-cancel">Cancel</button>
+        <button type="button" class="btn-remove" id="clear-confirm">Clear Everything</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "karaoke-night-queue-v1";
+
+      var state = {
+        queue: [],
+        nowSinging: null,
+        done: []
+      };
+
+      var form = document.getElementById("add-form");
+      var nameInput = document.getElementById("singer-name");
+      var songInput = document.getElementById("song-title");
+      var artistInput = document.getElementById("artist-name");
+      var nameError = document.getElementById("name-error");
+      var songError = document.getElementById("song-error");
+      var nextBtn = document.getElementById("next-singer");
+      var waitingCount = document.getElementById("waiting-count");
+      var waitingLabel = document.getElementById("waiting-label");
+      var searchInput = document.getElementById("search");
+      var clearAllBtn = document.getElementById("clear-all");
+      var nowSection = document.getElementById("now-singing");
+      var nowBody = document.getElementById("now-singing-body");
+      var upNextBody = document.getElementById("up-next-body");
+      var queueBody = document.getElementById("queue-body");
+      var doneBody = document.getElementById("done-body");
+      var clearDialog = document.getElementById("clear-dialog");
+      var clearCancel = document.getElementById("clear-cancel");
+      var clearConfirm = document.getElementById("clear-confirm");
+
+      function uid() {
+        return "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function text(str) {
+        return document.createTextNode(str == null ? "" : String(str));
+      }
+
+      function el(tag, attrs, kids) {
+        var node = document.createElement(tag);
+        var key;
+        if (attrs) {
+          for (key in attrs) {
+            if (Object.prototype.hasOwnProperty.call(attrs, key)) {
+              if (key === "className") node.className = attrs[key];
+              else if (key === "dataset") {
+                var d;
+                for (d in attrs.dataset) {
+                  if (Object.prototype.hasOwnProperty.call(attrs.dataset, d)) {
+                    node.dataset[d] = attrs.dataset[d];
+                  }
+                }
+              } else if (key === "disabled") node.disabled = !!attrs[key];
+              else if (key.slice(0, 2) === "on") node.addEventListener(key.slice(2).toLowerCase(), attrs[key]);
+              else node.setAttribute(key, attrs[key]);
+            }
+          }
+        }
+        if (kids != null) {
+          if (!Array.isArray(kids)) kids = [kids];
+          kids.forEach(function (child) {
+            if (child == null || child === false) return;
+            if (typeof child === "string" || typeof child === "number") node.appendChild(text(child));
+            else node.appendChild(child);
+          });
+        }
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function sanitizeEntry(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        var name = String(raw.name || "").trim();
+        var song = String(raw.song || "").trim();
+        if (!name || !song) return null;
+        return {
+          id: String(raw.id || uid()),
+          name: name,
+          song: song,
+          artist: String(raw.artist || "").trim()
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
+          state.queue = Array.isArray(parsed.queue)
+            ? parsed.queue.map(sanitizeEntry).filter(Boolean)
+            : [];
+          state.nowSinging = parsed.nowSinging ? sanitizeEntry(parsed.nowSinging) : null;
+          state.done = Array.isArray(parsed.done)
+            ? parsed.done.map(sanitizeEntry).filter(Boolean)
+            : [];
+        } catch (err) {
+          state.queue = [];
+          state.nowSinging = null;
+          state.done = [];
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          /* storage may be full or blocked */
+        }
+      }
+
+      function findIndexById(list, id) {
+        var i;
+        for (i = 0; i < list.length; i++) {
+          if (list[i].id === id) return i;
+        }
+        return -1;
+      }
+
+      function showError(node, input, message) {
+        node.textContent = message;
+        node.classList.add("show");
+        input.classList.add("invalid");
+        input.setAttribute("aria-invalid", "true");
+      }
+
+      function hideError(node, input) {
+        node.textContent = "";
+        node.classList.remove("show");
+        input.classList.remove("invalid");
+        input.removeAttribute("aria-invalid");
+      }
+
+      function validateForm() {
+        var name = nameInput.value.trim();
+        var song = songInput.value.trim();
+        var ok = true;
+        if (!name) {
+          showError(nameError, nameInput, "Please enter the singer's name.");
+          ok = false;
+        } else {
+          hideError(nameError, nameInput);
+        }
+        if (!song) {
+          showError(songError, songInput, "Please enter a song title.");
+          ok = false;
+        } else {
+          hideError(songError, songInput);
+        }
+        return ok;
+      }
+
+      function addSinger(event) {
+        event.preventDefault();
+        if (!validateForm()) {
+          if (!nameInput.value.trim()) nameInput.focus();
+          else songInput.focus();
+          return;
+        }
+        state.queue.push({
+          id: uid(),
+          name: nameInput.value.trim(),
+          song: songInput.value.trim(),
+          artist: artistInput.value.trim()
+        });
+        form.reset();
+        hideError(nameError, nameInput);
+        hideError(songError, songInput);
+        saveState();
+        render();
+        nameInput.focus();
+      }
+
+      function startSinging(id) {
+        var index = findIndexById(state.queue, id);
+        if (index === -1) return;
+        var next = state.queue[index];
+        state.queue.splice(index, 1);
+        if (state.nowSinging) {
+          state.done.push(state.nowSinging);
+        }
+        state.nowSinging = next;
+        saveState();
+        render();
+      }
+
+      function nextSinger() {
+        if (state.nowSinging) {
+          state.done.push(state.nowSinging);
+          state.nowSinging = null;
+        }
+        if (state.queue.length) {
+          state.nowSinging = state.queue.shift();
+        }
+        saveState();
+        render();
+      }
+
+      function move(id, direction) {
+        var index = findIndexById(state.queue, id);
+        var swapWith = index + direction;
+        if (index === -1 || swapWith < 0 || swapWith >= state.queue.length) return;
+        var tmp = state.queue[index];
+        state.queue[index] = state.queue[swapWith];
+        state.queue[swapWith] = tmp;
+        saveState();
+        render();
+      }
+
+      function removeFromQueue(id) {
+        var index = findIndexById(state.queue, id);
+        if (index === -1) return;
+        state.queue.splice(index, 1);
+        saveState();
+        render();
+      }
+
+      function addBackToQueue(id) {
+        var index = findIndexById(state.done, id);
+        if (index === -1) return;
+        var entry = state.done[index];
+        state.done.splice(index, 1);
+        state.queue.push(entry);
+        saveState();
+        render();
+      }
+
+      function clearAll() {
+        state.queue = [];
+        state.nowSinging = null;
+        state.done = [];
+        searchInput.value = "";
+        saveState();
+        render();
+      }
+
+      function matchesSearch(entry, query) {
+        if (!query) return true;
+        var hay = (entry.name + " " + entry.song + " " + (entry.artist || "")).toLowerCase();
+        return hay.indexOf(query) !== -1;
+      }
+
+      function songLine(entry) {
+        var kids = [el("div", { className: "entry-song" }, entry.song)];
+        if (entry.artist) {
+          kids.push(el("div", { className: "entry-artist" }, "by " + entry.artist));
+        }
+        return kids;
+      }
+
+      function queueEntry(entry, position, options) {
+        var actions = [];
+        if (options && options.queueControls) {
+          actions.push(
+            el("button", {
+              type: "button",
+              className: "btn-secondary",
+              disabled: position === 1,
+              onClick: function () { move(entry.id, -1); }
+            }, "Move Up"),
+            el("button", {
+              type: "button",
+              className: "btn-secondary",
+              disabled: position === state.queue.length,
+              onClick: function () { move(entry.id, 1); }
+            }, "Move Down"),
+            el("button", {
+              type: "button",
+              className: "btn-start",
+              onClick: function () { startSinging(entry.id); }
+            }, "Start Singing"),
+            el("button", {
+              type: "button",
+              className: "btn-remove",
+              onClick: function () { removeFromQueue(entry.id); }
+            }, "Remove")
+          );
+        }
+        if (options && options.addBack) {
+          actions.push(
+            el("button", {
+              type: "button",
+              className: "btn-back",
+              onClick: function () { addBackToQueue(entry.id); }
+            }, "Add back to queue")
+          );
+        }
+        return el("li", { className: "entry", "data-id": entry.id }, [
+          el("div", { className: "pos" }, String(position)),
+          el("div", { className: "entry-body" }, [
+            el("div", { className: "entry-name" }, entry.name)
+          ].concat(songLine(entry))),
+          actions.length ? el("div", { className: "entry-actions" }, actions) : null
+        ]);
+      }
+
+      function renderNowSinging() {
+        clearNode(nowBody);
+        nowSection.classList.toggle("has-singer", !!state.nowSinging);
+        if (!state.nowSinging) {
+          nowBody.appendChild(el("p", { className: "now-empty" }, "Nobody is singing yet. Add a singer and hit Next Singer!"));
+          return;
+        }
+        nowBody.appendChild(el("p", { className: "now-name" }, state.nowSinging.name));
+        nowBody.appendChild(el("p", { className: "now-song" }, state.nowSinging.song));
+        if (state.nowSinging.artist) {
+          nowBody.appendChild(el("p", { className: "now-artist" }, "by " + state.nowSinging.artist));
+        }
+      }
+
+      function renderUpNext() {
+        clearNode(upNextBody);
+        var upcoming = state.queue.slice(0, 2);
+        if (!upcoming.length) {
+          upNextBody.appendChild(el("p", { className: "empty-note" }, "No one waiting in line."));
+          return;
+        }
+        var list = el("ol", { className: "up-next-list" });
+        upcoming.forEach(function (entry, i) {
+          list.appendChild(queueEntry(entry, i + 1, null));
+        });
+        upNextBody.appendChild(list);
+      }
+
+      function renderQueue() {
+        clearNode(queueBody);
+        var query = searchInput.value.trim().toLowerCase();
+        if (!state.queue.length) {
+          queueBody.appendChild(el("p", { className: "empty-note" }, "The queue is empty. Add a singer to get the party started!"));
+          return;
+        }
+        var list = el("ol", { className: "queue-list" });
+        var shown = 0;
+        state.queue.forEach(function (entry, i) {
+          if (!matchesSearch(entry, query)) return;
+          shown += 1;
+          list.appendChild(queueEntry(entry, i + 1, { queueControls: true }));
+        });
+        if (!shown) {
+          queueBody.appendChild(el("p", { className: "empty-note" }, "No singers or songs match your search."));
+          return;
+        }
+        queueBody.appendChild(list);
+      }
+
+      function renderDone() {
+        clearNode(doneBody);
+        if (!state.done.length) {
+          doneBody.appendChild(el("p", { className: "empty-note" }, "No one has sung yet."));
+          return;
+        }
+        var list = el("ol", { className: "done-list" });
+        state.done.forEach(function (entry, i) {
+          list.appendChild(queueEntry(entry, i + 1, { addBack: true }));
+        });
+        doneBody.appendChild(list);
+      }
+
+      function render() {
+        var n = state.queue.length;
+        waitingCount.textContent = String(n);
+        waitingLabel.textContent = n === 1 ? "singer waiting" : "singers waiting";
+        nextBtn.disabled = !state.nowSinging && n === 0;
+        renderNowSinging();
+        renderUpNext();
+        renderQueue();
+        renderDone();
+      }
+
+      form.addEventListener("submit", addSinger);
+      nameInput.addEventListener("input", function () {
+        if (nameInput.value.trim()) hideError(nameError, nameInput);
+      });
+      songInput.addEventListener("input", function () {
+        if (songInput.value.trim()) hideError(songError, songInput);
+      });
+      nextBtn.addEventListener("click", nextSinger);
+      searchInput.addEventListener("input", renderQueue);
+      clearAllBtn.addEventListener("click", function () {
+        if (typeof clearDialog.showModal === "function") clearDialog.showModal();
+        else if (window.confirm("Clear the queue, who's singing now, and the already-sang list? This cannot be undone.")) clearAll();
+      });
+      clearCancel.addEventListener("click", function () { clearDialog.close(); });
+      clearConfirm.addEventListener("click", function () {
+        clearAll();
+        clearDialog.close();
+      });
+      clearDialog.addEventListener("cancel", function () { /* allow Escape to close */ });
+
+      loadState();
+      render();
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () { /* offline or private mode */ });
+      });
+    }
+  </script>
+</body>
+</html>

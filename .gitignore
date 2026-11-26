@@ -1,0 +1,8 @@
+# Local previews and logs — not part of the app
+screenshot-desktop.png
+screenshot-phone.png
+screenshot-*.png
+*.log
+logs/
+ship-page-claim-link.txt
+.DS_Store
